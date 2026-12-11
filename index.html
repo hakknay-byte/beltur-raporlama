@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BELTUR Raporlama</title>
+  <meta name="theme-color" content="#1C2740">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="simge.svg" type="image/svg+xml">
+  <link rel="icon" href="simge-192.png" sizes="192x192">
+  <link rel="apple-touch-icon" href="simge-192.png">
+  <style>
+    html, body { margin: 0; height: 100%; background: #FBF8F2; font-family: Inter, "Segoe UI", system-ui, sans-serif; }
+    body { display: flex; flex-direction: column; }
+    #platform { flex: 1; width: 100%; border: 0; display: block; }
+    #serit { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 8px 16px; background: #1C2740; color: #E9DFCC; font-size: 13px; }
+    #serit[hidden] { display: none; }
+    #serit button { background: #C2552D; color: #fff; border: 0; border-radius: 8px; padding: 6px 12px; font: inherit; font-weight: 600; cursor: pointer; }
+    #serit button.ikincil { background: transparent; border: 1px solid #E9DFCC; color: #E9DFCC; }
+  </style>
+</head>
+<body>
+  <div id="serit" hidden role="status" aria-live="polite"></div>
+  <iframe id="platform" title="BELTUR Raporlama Platformu" allow="clipboard-write"></iframe>
+
+  <script src="ayarlar.js"></script>
+  <script>
+    (function () {
+      'use strict';
+      var A = window.KABUK_AYARLARI || {};
+      var serit = document.getElementById('serit');
+      var adres = String(A.platformAdresi || '');
+
+      if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(adres)) {
+        serit.textContent = 'Kurulum eksik: ayarlar.js dosyasına Raporlama Platformu web uygulaması adresini (…/exec) yazın.';
+        serit.hidden = false;
+        return;
+      }
+      document.getElementById('platform').src = adres;
+
+      // "Uygulamayı Yükle" düğmesi: tarayıcı yüklemeye hazır olduğunda görünür, yüklenince kaybolur.
+      var kurulum = null;
+      window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        kurulum = e;
+        serit.innerHTML = '<span>Raporlama Platformunu bu bilgisayara uygulama olarak yükleyebilirsiniz.</span>' +
+          '<button type="button" id="yukle">Uygulamayı Yükle</button>' +
+          '<button type="button" id="kapat" class="ikincil">Kapat</button>';
+        serit.hidden = false;
+        document.getElementById('yukle').onclick = function () {
+          kurulum.prompt();
+          kurulum.userChoice.finally(function () { kurulum = null; serit.hidden = true; });
+        };
+        document.getElementById('kapat').onclick = function () { serit.hidden = true; };
+      });
+      window.addEventListener('appinstalled', function () { serit.hidden = true; });
+    })();
+  </script>
+</body>
+</html>
